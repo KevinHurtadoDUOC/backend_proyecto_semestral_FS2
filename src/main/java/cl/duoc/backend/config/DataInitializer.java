@@ -64,19 +64,32 @@ public class DataInitializer {
             }
 
             // 3. Carga de Productos Semilla (Seed Products de FrontEnd)
+            List<Producto> seedProductos = List.of(
+                    new Producto("CL001", "Cilindro GLP 5 kg", "Cilindros de Gas", 6500, 6000, 80, "Para uso residencial pequeño.", "https://storage.googleapis.com/web-abastible-prod/2025/06/Cilindro_5.png"),
+                    new Producto("CL002", "Cilindro GLP 11 kg", "Cilindros de Gas", 12000, 11000, 200, "Cilindro estándar doméstico.", "https://storage.googleapis.com/web-abastible-prod/2025/07/Cilindro-11-kg.png"),
+                    new Producto("CL003", "Cilindro GLP 15 kg", "Cilindros de Gas", 16000, 14500, 90, "Mayor capacidad, alto consumo.", "https://storage.googleapis.com/web-abastible-prod/2025/07/Cilindro-15-kg.png"),
+                    new Producto("CL004", "Cilindro GLP 45 kg", "Cilindros de Gas", 45000, 40000, 30, "Uso comercial, restaurantes.", "https://storage.googleapis.com/web-abastible-prod/2025/07/Cilindro-45-kg.png"),
+                    new Producto("RG001", "Regulador doméstico", "Reguladores", 8990, 8200, 45, "Presión salida 28 mbar.", "https://agas.ec/762-large_default/rbp-reca-634-13-k-h.jpg"),
+                    new Producto("RG002", "Regulador alta presión", "Reguladores", 18990, 17000, 12, "Cocinas industriales.", "https://http2.mlstatic.com/D_Q_NP_2X_602247-MLM83361726773_032025-E-regulador-de-gas-una-via-alta-presion-con-maneral.webp"),
+                    new Producto("RG003", "Regulador dual", "Reguladores", 14990, 13500, 18, "Permite 2 artefactos simultáneos.", "https://brewhq.com.au/cdn/shop/files/Dual_Gauge_Regulator_1200x1200.png?v=1719637327"),
+                    new Producto("MG001", "Manguera gas 1.5 m", "Mangueras y Conexiones", 3990, 3500, 80, "Homologada 9mm.", "https://materialesdeferreteria.com/wp-content/uploads/2023/03/manguera-gas.jpg"),
+                    new Producto("MG002", "Manguera reforzada 3.0 m", "Mangueras y Conexiones", 6500, 6000, 30, "Mayor alcance y durabilidad.", "https://tiendagoni.mx/wp-content/uploads/2023/02/GON-175.jpg"),
+                    new Producto("KT001", "Kit instalación gas", "Mangueras y Conexiones", 12000, 11000, 25, "Incluye abrazaderas y teflón.", "https://www.easy.cl/_next/image?url=https%3A%2F%2Feasycl.vteximg.com.br%2Farquivos%2Fids%2F5134613%2F1406727-0000-002.jpg%3Fv%3D638987262694200000&w=540&q=75")
+            );
+
             if (productoRepository.count() == 0) {
-                productoRepository.saveAll(List.of(
-                        new Producto("CL001", "Cilindro GLP 5 kg", "Cilindros de Gas", 6500, 6000, 80, "Para uso residencial pequeño.", "/src/assets/cilindro_5kg.png"),
-                        new Producto("CL002", "Cilindro GLP 11 kg", "Cilindros de Gas", 12000, 11000, 200, "Cilindro estándar doméstico.", "/src/assets/cilindro_11kg.png"),
-                        new Producto("CL003", "Cilindro GLP 15 kg", "Cilindros de Gas", 16000, 14500, 90, "Mayor capacidad, alto consumo.", "/src/assets/cilindro_15kg.png"),
-                        new Producto("CL004", "Cilindro GLP 45 kg", "Cilindros de Gas", 45000, 40000, 30, "Uso comercial, restaurantes.", "/src/assets/cilindro_45kg.png"),
-                        new Producto("RG001", "Regulador doméstico", "Reguladores", 8990, 8200, 45, "Presión salida 28 mbar.", "/src/assets/regulador_domestico.png"),
-                        new Producto("RG002", "Regulador alta presión", "Reguladores", 18990, 17000, 12, "Cocinas industriales.", "/src/assets/regulador_alta_presion.png"),
-                        new Producto("RG003", "Regulador dual", "Reguladores", 14990, 13500, 18, "Permite 2 artefactos simultáneos.", "/src/assets/regulador_dual.png"),
-                        new Producto("MG001", "Manguera gas 1.5 m", "Mangueras y Conexiones", 3990, 3500, 80, "Homologada 9mm.", "/src/assets/manguera_1.5.png"),
-                        new Producto("MG002", "Manguera reforzada 3.0 m", "Mangueras y Conexiones", 6500, 6000, 30, "Mayor alcance y durabilidad.", "/src/assets/Manguera_reforzada_3m.png"),
-                        new Producto("KT001", "Kit instalación gas", "Mangueras y Conexiones", 12000, 11000, 25, "Incluye abrazaderas y teflón.", "/src/assets/Kit_instalación_gas.png")
-                ));
+                productoRepository.saveAll(seedProductos);
+            } else {
+                // Migra rutas locales heredadas (/src/assets/...) hacia las URLs externas definitivas
+                for (Producto seed : seedProductos) {
+                    productoRepository.findById(seed.getId()).ifPresent(existente -> {
+                        String img = existente.getImagen();
+                        if (img == null || img.isBlank() || img.startsWith("/src/assets/")) {
+                            existente.setImagen(seed.getImagen());
+                            productoRepository.save(existente);
+                        }
+                    });
+                }
             }
         };
     }

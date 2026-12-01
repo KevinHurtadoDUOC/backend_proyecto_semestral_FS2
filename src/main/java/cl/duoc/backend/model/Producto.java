@@ -32,6 +32,6 @@ public class Producto {
     @Column(length = 1000)
     private String descripcion;
 
-    @Column(length = 500)
+    @Column(length = 1000)
     private String imagen;
 }

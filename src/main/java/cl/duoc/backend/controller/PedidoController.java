@@ -57,6 +57,13 @@ public class PedidoController {
         return ResponseEntity.ok(pedidoService.listarPorRepartidor(jwt.getSubject()));
     }
 
+    @GetMapping("/cliente/{email}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'OPERADOR')")
+    @Operation(summary = "Consultar el historial de compras de un cliente específico (Admin y Operador)")
+    public ResponseEntity<List<PedidoResponse>> historialPorCliente(@PathVariable String email) {
+        return ResponseEntity.ok(pedidoService.listarPorCliente(email));
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "Obtener el detalle de un pedido por su identificador")
     public ResponseEntity<PedidoResponse> buscarPorId(@PathVariable String id) {

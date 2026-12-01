@@ -44,16 +44,28 @@ public class CategoriaService {
 
     public Categoria actualizar(String id, CategoriaDTO dto) {
         Categoria existente = buscarPorId(id);
+        String nombreAnterior = existente.getNombre();
+        String nombreNuevo = dto.getNombre().trim();
 
-        categoriaRepository.findByNombre(dto.getNombre().trim())
+        categoriaRepository.findByNombre(nombreNuevo)
                 .filter(c -> !c.getId().equals(id))
                 .ifPresent(c -> {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe otra categoría con ese nombre.");
                 });
 
-        existente.setNombre(dto.getNombre().trim());
+        existente.setNombre(nombreNuevo);
         existente.setDescripcion(dto.getDescripcion().trim());
-        return categoriaRepository.save(existente);
+        Categoria guardada = categoriaRepository.save(existente);
+
+        if (!nombreAnterior.equals(nombreNuevo)) {
+            var productos = productoRepository.findByCategoria(nombreAnterior);
+            if (!productos.isEmpty()) {
+                productos.forEach(p -> p.setCategoria(nombreNuevo));
+                productoRepository.saveAll(productos);
+            }
+        }
+
+        return guardada;
     }
 
     public void borrar(String id) {

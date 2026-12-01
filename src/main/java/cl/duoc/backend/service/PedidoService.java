@@ -24,6 +24,8 @@ import java.util.stream.Collectors;
 @Service
 public class PedidoService {
 
+    public static final int COSTO_ENVIO_CLP = 2500;
+
     @Autowired
     private PedidoRepository pedidoRepository;
 
@@ -92,7 +94,7 @@ public class PedidoService {
             itemsEntidad.add(item);
         }
 
-        int costoEnvio = 2500;
+        int costoEnvio = COSTO_ENVIO_CLP;
         pedido.setTotal(subtotal + costoEnvio);
         pedido.setItems(itemsEntidad);
 

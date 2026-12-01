@@ -94,7 +94,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/api/productos/**",
                                 "/api/categorias/**",
-                                "/api/abierto"
+                                "/api/abierto/**"
                         ).permitAll()
                         // Documentación Swagger / OpenAPI
                         .requestMatchers(
